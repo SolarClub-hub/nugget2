@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Чат с поддержкой Starpets</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .chat-container {
+            max-width: 500px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .chat-messages {
+            height: 300px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 15px;
+            overflow-y: auto;
+            background: #f9f9f9;
+        }
+        
+        .message {
+            margin: 10px 0;
+            padding: 8px 12px;
+            border-radius: 10px;
+            max-width: 80%;
+        }
+        
+        .user-message {
+            background: #007AFF;
+            color: white;
+            margin-left: auto;
+            text-align: right;
+        }
+        
+        .admin-message {
+            background: #E5E5EA;
+            color: black;
+            margin-right: auto;
+        }
+        
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+        
+        textarea {
+            flex: 1;
+            height: 60px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            resize: none;
+        }
+        
+        button {
+            padding: 10px 20px;
+            background: #007AFF;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        button:hover {
+            background: #0056CC;
+        }
+        
+        .status {
+            text-align: center;
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .success { background: #DFF2BF; color: #4F8A10; }
+        .error { background: #FFBABA; color: #D8000C; }
+        .loading { background: #BDE5F8; color: #00529B; }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <h1>💬 Чат с поддержкой Starpets</h1>
+        
+        <div id="chatMessages" class="chat-messages">
+            <div class="message admin-message">
+                👋 Добро пожаловать! Напишите ваш вопрос...
+            </div>
+        </div>
+        
+        <div class="chat-input">
+            <textarea id="messageInput" placeholder="Ваше сообщение..."></textarea>
+            <button onclick="sendMessage()">📤 Отправить</button>
+        </div>
+        
+        <div id="status" class="status"></div>
+    </div>
+
+    <script>
+        let userId = Math.random().toString(36).substring(2, 15);
+        let messageCount = 0;
+
+        // Отправка сообщения
+        async function sendMessage() {
+            const message = document.getElementById('messageInput').value;
+            const status = document.getElementById('status');
+            
+            if (!message) {
+                showStatus('Введите сообщение!', 'error');
+                return;
+            }
+
+            showStatus('Отправка...', 'loading');
+            addMessage(message, 'user');
+
+            try {
+                // ★★★ ВАШИ ДАННЫЕ УЖЕ ВСТАВЛЕНЫ ★★★
+                const response = await fetch('https://api.telegram.org/bot8261454736:AAFdUqd14_MbtRvRm7O91OH65FIIS-4xnHY/sendMessage', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        chat_id: '5865096451',
+                        text: `👤 Новое сообщение от пользователя (ID: ${userId}):\n\n${message}`
+                    })
+                });
+
+                if (response.ok) {
+                    showStatus('✅ Сообщение отправлено! Я отвечу вам в Telegram.', 'success');
+                    document.getElementById('messageInput').value = "";
+                } else {
+                    showStatus('❌ Ошибка отправки', 'error');
+                }
+            } catch (error) {
+                showStatus('❌ Ошибка сети', 'error');
+            }
+        }
+
+        // Добавление сообщения в чат
+        function addMessage(text, type) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}-message`;
+            messageDiv.textContent = text;
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Показать статус
+        function showStatus(text, type) {
+            const status = document.getElementById('status');
+            status.textContent = text;
+            status.className = `status ${type}`;
+            setTimeout(() => status.className = 'status', 3000);
+        }
+
+        // Enter для отправки
+        document.getElementById('messageInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
